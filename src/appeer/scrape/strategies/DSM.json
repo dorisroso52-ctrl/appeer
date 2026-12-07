@@ -47,6 +47,30 @@
 	"web_domain":    "www.sciencedirect.com",
 	"journal_code":  "ELS",
 	"strategy_code": "html"
+	},
+
+	{
+	"web_domain":    "agupubs.onlinelibrary.wiley.com",
+	"journal_code":  "AGU",
+	"strategy_code": "html"
+	},
+
+	{
+	"web_domain":    "journals.ametsoc.org",
+	"journal_code":  "AMS",
+	"strategy_code": "html"
+	},
+
+	{
+	"web_domain":    "www.pnas.org",
+	"journal_code":  "PNAS",
+	"strategy_code": "html"
+	},
+
+	{
+	"web_domain":    "www.science.org",
+	"journal_code":  "AAAS",
+	"strategy_code": "html"
 	}
 
 	]

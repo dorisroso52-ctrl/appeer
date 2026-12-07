@@ -22,11 +22,16 @@ DEFAULT_USER_AGENT = (
 )
 
 SUPPORTED_HOSTS = {
+    'agupubs.onlinelibrary.wiley.com',
     'doi.org',
+    'journals.ametsoc.org',
     'journals.aps.org',
+    'onlinelibrary.wiley.com',
     'pubs.acs.org',
     'pubs.rsc.org',
     'www.nature.com',
+    'www.pnas.org',
+    'www.science.org',
     'www.sciencedirect.com',
 }
 NATURE_AUTH_HOST = 'idp.nature.com'
@@ -270,10 +275,11 @@ class Request:
         metadata = {}
         for tag in soup.find_all('meta'):
             key = (tag.get('name') or tag.get('property') or '').casefold()
-            if key in ('citation_doi', 'dc.identifier',
+            if key in ('citation_doi', 'dc.identifier', 'publication_doi',
                        'citation_publisher', 'dc.publisher'):
                 metadata.setdefault(key, tag.get('content', '').strip())
-        doi = metadata.get('citation_doi') or metadata.get('dc.identifier', '')
+        doi = (metadata.get('citation_doi') or metadata.get('publication_doi')
+               or metadata.get('dc.identifier', ''))
         publisher = (metadata.get('citation_publisher')
                      or metadata.get('dc.publisher', ''))
         hostname = urlsplit(response.url).hostname
@@ -294,7 +300,22 @@ class Request:
                     and publisher == 'American Physical Society')
         if hostname == 'www.sciencedirect.com':
             return (doi.casefold().startswith('10.1016/')
-                    and publisher == 'Elsevier')
+                    and publisher in ('Elsevier', 'Academic Press'))
+        if hostname == 'agupubs.onlinelibrary.wiley.com':
+            return (doi.casefold().startswith(('10.1029/', '10.1002/'))
+                    and publisher == 'John Wiley & Sons, Ltd')
+        if hostname == 'journals.ametsoc.org':
+            return (doi.casefold().startswith('10.1175/')
+                    and publisher == 'American Meteorological Society')
+        if hostname == 'www.pnas.org':
+            return (doi.casefold().startswith('10.1073/')
+                    and publisher in (
+                        'Proceedings of the National Academy of Sciences',
+                        'National Academy of Sciences'))
+        if hostname == 'www.science.org':
+            return (doi.casefold().startswith('10.1126/')
+                    and publisher
+                    == 'American Association for the Advancement of Science')
         return False
 
     @staticmethod

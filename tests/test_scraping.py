@@ -119,6 +119,14 @@ def test_http_success_block_page_is_not_an_article():
      'American Physical Society', '10.1103/example'),
     ('https://www.sciencedirect.com/science/article/pii/example',
      'Elsevier', '10.1016/example'),
+    ('https://www.sciencedirect.com/science/article/pii/example',
+     'Academic Press', '10.1016/example'),
+    ('https://agupubs.onlinelibrary.wiley.com/doi/10.1029/example',
+     'John Wiley & Sons, Ltd', '10.1029/example'),
+    ('https://journals.ametsoc.org/view/journals/phoc/example.xml',
+     'American Meteorological Society', '10.1175/example'),
+    ('https://www.pnas.org/doi/10.1073/example',
+     'Proceedings of the National Academy of Sciences', '10.1073/example'),
 ])
 def test_new_publisher_article_responses_require_matching_metadata(
         url, publisher, doi):
@@ -128,6 +136,25 @@ def test_new_publisher_article_responses_require_matching_metadata(
         f'<meta name="citation_doi" content="{doi}">'
         '</head></html>'
     )
+    request = Request(url, session=FakeSession([
+        FakeResponse(text=article, url=url),
+    ]))
+
+    request.send(max_tries=1)
+
+    assert request.success
+
+
+def test_science_article_response_uses_publication_doi():
+    article = (
+        '<html><head>'
+        '<meta name="dc.Publisher" '
+        'content="American Association for the Advancement of Science">'
+        '<meta name="dc.Identifier" content="adj1856">'
+        '<meta name="publication_doi" content="10.1126/science.adj1856">'
+        '</head></html>'
+    )
+    url = 'https://www.science.org/doi/10.1126/science.adj1856'
     request = Request(url, session=FakeSession([
         FakeResponse(text=article, url=url),
     ]))
@@ -361,6 +388,11 @@ def test_request_exception_is_reported_without_escaping():
     ('https://www.sciencedirect.com/science/article/pii/example', 'ELS'),
     ('https://pubs.rsc.org/article', 'RSC'),
     ('https://www.nature.com/articles/example', 'NAT'),
+    ('https://agupubs.onlinelibrary.wiley.com/doi/10.1029/example', 'AGU'),
+    ('https://journals.ametsoc.org/view/journals/phoc/example.xml', 'AMS'),
+    ('https://www.pnas.org/doi/10.1073/example', 'PNAS'),
+    ('https://www.science.org/doi/10.1126/example', 'AAAS'),
+    ('https://onlinelibrary.wiley.com/doi/10.1002/example', 'Unknown'),
     ('https://pubs.rsc.org.evil.example/article', 'Unknown'),
     ('https://www.sciencedirect.com.evil.example/article', 'Unknown'),
     ('https://pubs.rsc.org@evil.example/article', 'Invalid_URL'),
