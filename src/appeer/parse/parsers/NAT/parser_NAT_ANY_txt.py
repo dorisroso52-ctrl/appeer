@@ -1,6 +1,7 @@
 """Strict parser for the current Nature Portfolio article layout."""
 
 import functools
+import re
 
 from appeer.parse.metadata import normalize_doi, normalize_whitespace
 from appeer.parse.parsers.parser import Parser
@@ -113,4 +114,11 @@ class Parser_NAT_ANY_txt(Parser,
         truncated or editorial summary rather than the abstract itself.
         """
 
+        # Older articles (e.g. Nature 2011-2013) number the abstract Abs2 or
+        # Abs3, so take the section titled "Abstract" first.
+        section = self._input_data.find('section', attrs={'data-title': 'Abstract'})
+        if section:
+            content = section.find(id=re.compile(r'^Abs\d+-content$'))
+            if content:
+                return block_text(content)
         return block_text(self._input_data.find(id='Abs1-content'))
