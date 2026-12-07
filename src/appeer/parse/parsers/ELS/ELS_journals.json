@@ -30,5 +30,13 @@
   "ELS_7": {
     "normalized_name": "The Lancet",
     "name_variants": ["The Lancet"]
+  },
+  "ELS_8": {
+    "normalized_name": "Earth and Planetary Science Letters",
+    "name_variants": ["Earth and Planetary Science Letters"]
+  },
+  "ELS_9": {
+    "normalized_name": "Estuarine, Coastal and Shelf Science",
+    "name_variants": ["Estuarine, Coastal and Shelf Science"]
   }
 }

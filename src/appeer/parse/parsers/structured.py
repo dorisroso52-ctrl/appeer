@@ -306,3 +306,66 @@ def _inside_block(element, container, blocks):
         if parent.name in blocks:
             return True
     return False
+
+
+def atypon_authors(soup):
+    """Read author names and affiliations from Atypon contributor blocks.
+
+    PNAS and Science list each author in a ``div`` with ``id="conN"`` and
+    ``property="author"``; its affiliations are ``span[property="name"]``
+    inside ``div[property="affiliation"]``.
+    """
+
+    names = []
+    affiliations = []
+    for block in soup.find_all('div', id=re.compile(r'^con\d+\Z'),
+                               attrs={'property': 'author'}):
+        given = block.find(attrs={'property': 'givenName'})
+        family = block.find(attrs={'property': 'familyName'})
+        name = normalize_whitespace(' '.join(
+            part.get_text(' ') for part in (given, family) if part))
+        if not name:
+            continue
+        author_affiliations = []
+        for organization in block.find_all(attrs={'property': 'affiliation'}):
+            value = organization.find(attrs={'property': 'name'})
+            value = normalize_whitespace(value.get_text(' ')) if value else None
+            if value and value not in author_affiliations:
+                author_affiliations.append(value)
+        names.append(name)
+        affiliations.append(author_affiliations)
+    if not names:
+        return None, None
+    if not all(affiliations):
+        return names, None
+    return names, affiliations
+
+
+def atypon_history_date(soup, label):
+    """Return a date from an Atypon ``section.core-history`` entry."""
+
+    history = soup.find('section', class_='core-history')
+    if history is None:
+        return None
+    for label_tag in history.find_all('b', class_='core-label'):
+        if normalize_whitespace(label_tag.get_text()) != label:
+            continue
+        entry = normalize_whitespace(label_tag.parent.get_text(' '))
+        value = entry[len(label):].lstrip(' :') if entry else None
+        return normalize_whitespace(value)
+    return None
+
+
+def atypon_abstract(soup):
+    """Return the ``section#abstract`` text, one ``div[role=paragraph]`` each."""
+
+    section = soup.find('section', id='abstract')
+    if section is None:
+        return None
+    paragraphs = [normalize_whitespace(paragraph.get_text())
+                  for paragraph in section.find_all(
+                      ['div', 'p'], attrs={'role': 'paragraph'})]
+    paragraphs = [paragraph for paragraph in paragraphs if paragraph]
+    if paragraphs:
+        return '\n\n'.join(paragraphs)
+    return block_text(section)

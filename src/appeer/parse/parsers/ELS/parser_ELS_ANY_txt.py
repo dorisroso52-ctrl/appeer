@@ -7,11 +7,17 @@ from appeer.parse.parsers.parser import Parser
 from appeer.parse.parsers import soup_utils
 from appeer.parse.parsers.structured import (
     assigned_json,
+    block_text,
     citation_authors,
     first_meta,
     normalize_date,
     science_direct_authors,
 )
+
+
+# Some Elsevier journals are published under an imprint name, e.g.
+# Estuarine, Coastal and Shelf Science under "Academic Press".
+ELSEVIER_PUBLISHERS = ('Elsevier', 'Academic Press')
 
 
 class Parser_ELS_ANY_txt(Parser,
@@ -24,7 +30,7 @@ class Parser_ELS_ANY_txt(Parser,
         if exception:
             return False, exception
         return (
-            first_meta(soup, 'citation_publisher') == 'Elsevier'
+            first_meta(soup, 'citation_publisher') in ELSEVIER_PUBLISHERS
             and bool(first_meta(soup, 'citation_title'))
             and bool(first_meta(soup, 'citation_journal_title')),
             None,
@@ -119,3 +125,29 @@ class Parser_ELS_ANY_txt(Parser,
     @functools.cached_property
     def normalized_published(self):
         return normalize_date(self.published)
+
+    @functools.cached_property
+    def abstract(self):
+        """Abstract as plain text.
+
+        Highlights and graphical abstracts are separate ``div.abstract``
+        blocks and are excluded; only the block headed "Abstract" is used.
+        Each ``div.u-margin-s-bottom`` in it is one paragraph.
+        """
+
+        for block in self._input_data.select('div.abstract.author'):
+            if block.find_parent('div', class_='abstract') is not None:
+                continue
+            heading = block.find(['h2', 'h3'])
+            if heading is None or normalize_whitespace(
+                    heading.get_text(' ')) != 'Abstract':
+                continue
+            paragraphs = [normalize_whitespace(paragraph.get_text())
+                          for paragraph in block.find_all(
+                              'div', class_='u-margin-s-bottom')]
+            paragraphs = [paragraph for paragraph in paragraphs if paragraph]
+            if paragraphs:
+                return '\n\n'.join(paragraphs)
+            heading.extract()
+            return block_text(block)
+        return None

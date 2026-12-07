@@ -25,7 +25,8 @@
 		"web":			"www.sciencedirect.com",
 		"normalized_name":	"Elsevier",
 		"name_variants":	[
-					"Elsevier"
+					"Elsevier",
+					"Academic Press"
 					]
 
 		},
@@ -38,6 +39,46 @@
 					"Nature Portfolio",
 					"Nature Publishing Group",
 					"Nature Research"
+					]
+
+		},
+
+	"AGU": {
+
+		"web":			"agupubs.onlinelibrary.wiley.com",
+		"normalized_name":	"American Geophysical Union",
+		"name_variants":	[
+					"John Wiley & Sons, Ltd"
+					]
+
+		},
+
+	"AMS": {
+
+		"web":			"journals.ametsoc.org",
+		"normalized_name":	"American Meteorological Society",
+		"name_variants":	[
+					"American Meteorological Society"
+					]
+
+		},
+
+	"PNAS": {
+
+		"web":			"www.pnas.org",
+		"normalized_name":	"National Academy of Sciences",
+		"name_variants":	[
+					"National Academy of Sciences"
+					]
+
+		},
+
+	"AAAS": {
+
+		"web":			"www.science.org",
+		"normalized_name":	"American Association for the Advancement of Science",
+		"name_variants":	[
+					"American Association for the Advancement of Science"
 					]
 
 		},

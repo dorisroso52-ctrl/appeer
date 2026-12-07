@@ -45,6 +45,42 @@
 			"journal_full_name":	"Any",
 			"dtype":		"txt",
 			"description":		"Any Nature Publishing Group journal"
+			},
+
+		"AGU": {
+			"web":			"agupubs.onlinelibrary.wiley.com",
+			"publisher_full_name":	"American Geophysical Union",
+			"journal":		"ANY",
+			"journal_full_name":	"Any",
+			"dtype":		"txt",
+			"description":		"Any verified AGU journal on Wiley Online Library"
+			},
+
+		"AMS": {
+			"web":			"journals.ametsoc.org",
+			"publisher_full_name":	"American Meteorological Society",
+			"journal":		"ANY",
+			"journal_full_name":	"Any",
+			"dtype":		"txt",
+			"description":		"Any verified current AMS journal"
+			},
+
+		"PNAS": {
+			"web":			"www.pnas.org",
+			"publisher_full_name":	"National Academy of Sciences",
+			"journal":		"ANY",
+			"journal_full_name":	"Any",
+			"dtype":		"txt",
+			"description":		"Proceedings of the National Academy of Sciences"
+			},
+
+		"AAAS": {
+			"web":			"www.science.org",
+			"publisher_full_name":	"American Association for the Advancement of Science",
+			"journal":		"ANY",
+			"journal_full_name":	"Any",
+			"dtype":		"txt",
+			"description":		"Science"
 			}
 
 	}
