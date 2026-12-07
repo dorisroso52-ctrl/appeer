@@ -5,7 +5,8 @@ December 2026: only the meta tags and page blocks read by the parsers were
 kept, because the saved pages also contained session data and full text.
 The expected values were checked against the article pages; titles and
 abstracts against Scopus records, and the received/accepted dates of
-10.1029/2022GL098035 and 10.1073/pnas.2208993119 against Crossref.
+10.1029/2022GL098035 and 10.1073/pnas.2208993119 against Crossref. Older
+PNAS pages give the dates only in the editor note under the author list.
 """
 
 from pathlib import Path
@@ -83,6 +84,32 @@ EXPECTED = {
         'no_of_authors': 9,
         'abstract_start': 'Multiple membrane-shaping and remodeling',
         'abstract_end': 'proteins in membrane remodeling processes.',
+    },
+    'pnas_2010_edited_article.html': {
+        'parser': 'Parser_PNAS_ANY_txt',
+        'doi': '10.1073/pnas.1000318107',
+        'normalized_publisher': 'National Academy of Sciences',
+        'normalized_journal': 'Proceedings of the National Academy of Sciences',
+        'publication_type': 'Research Article',
+        'normalized_received': '2010-01-18',
+        'normalized_accepted': '2010-05-04',
+        'normalized_published': '2010-05-24',
+        'no_of_authors': 2,
+        'abstract_start': 'Formation of tubular structures relies',
+        'abstract_end': 'fetal Leydig cells during testis cord morphogenesis.',
+    },
+    'pnas_2015_contributed_article.html': {
+        'parser': 'Parser_PNAS_ANY_txt',
+        'doi': '10.1073/pnas.1518298112',
+        'normalized_publisher': 'National Academy of Sciences',
+        'normalized_journal': 'Proceedings of the National Academy of Sciences',
+        'publication_type': 'Research Article',
+        'normalized_received': '2015-07-13',
+        'normalized_accepted': '2015-09-15',
+        'normalized_published': '2015-10-19',
+        'no_of_authors': 9,
+        'abstract_start': 'The origins of formation of an intermedi',
+        'abstract_end': 'and lead to a procedure for their prevention.',
     },
     'science_2016_research_article.html': {
         'parser': 'Parser_AAAS_ANY_txt',
@@ -203,8 +230,15 @@ def test_academic_press_imprint_is_elsevier():
     assert parser.normalized_publisher == 'Elsevier'
 
 
-def test_pnas_article_without_submission_history_is_not_committed():
-    parser = parse('pnas_2010_article_without_history.html')
+def test_pnas_article_without_any_dates_is_not_committed(tmp_path):
+    path = FIXTURES / 'pnas_2010_edited_article.html'
+    page = path.read_text(encoding='utf-8')
+    start = page.index('<div class="core-editor-notes">')
+    end = page.index('</div></div>', start) + len('</div></div>')
+    stripped = tmp_path / 'pnas_without_dates.html'
+    stripped.write_text(page[:start] + page[end:], encoding='utf-8')
+    parser_class, _ = Preparser(str(stripped)).determine_parser()
+    parser = parser_class(str(stripped))
 
     assert parser.__class__.__name__ == 'Parser_PNAS_ANY_txt'
     assert not parser.success

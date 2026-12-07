@@ -9,6 +9,7 @@ from appeer.parse.parsers.structured import (
     atypon_abstract,
     atypon_authors,
     atypon_history_date,
+    pnas_editor_note_date,
     first_meta,
     normalize_date,
 )
@@ -78,11 +79,13 @@ class Parser_PNAS_ANY_txt(Parser,
 
     @functools.cached_property
     def received(self):
-        return atypon_history_date(self._input_data, 'Received')
+        return (atypon_history_date(self._input_data, 'Received')
+                or pnas_editor_note_date(self._input_data, 'received'))
 
     @functools.cached_property
     def accepted(self):
-        return atypon_history_date(self._input_data, 'Accepted')
+        return (atypon_history_date(self._input_data, 'Accepted')
+                or pnas_editor_note_date(self._input_data, 'accepted'))
 
     @functools.cached_property
     def published(self):

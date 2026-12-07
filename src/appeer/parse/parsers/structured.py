@@ -356,6 +356,38 @@ def atypon_history_date(soup, label):
     return None
 
 
+_PNAS_DATE = r'([A-Z][a-z]+ \d{1,2}, \d{4})'
+_PNAS_NOTE_PATTERNS = {
+    'received': (r'received for review ' + _PNAS_DATE,
+                 r'sent for review ' + _PNAS_DATE,
+                 r'\breceived ' + _PNAS_DATE),
+    'accepted': (r'\bapproved ' + _PNAS_DATE,
+                 r'\baccepted ' + _PNAS_DATE,
+                 r'^Contributed by .*?, ' + _PNAS_DATE + r' \('),
+}
+
+
+def pnas_editor_note_date(soup, field):
+    """Return a date from the PNAS editor note under the author list.
+
+    Older PNAS pages have no ``section.core-history``; the dates are only
+    in a note such as "Edited by ..., and approved May 4, 2010 (received
+    for review January 18, 2010)" or, for papers contributed by an NAS
+    member, "Contributed by ..., September 15, 2015 (sent for review
+    July 13, 2015; ...)".
+    """
+
+    note = soup.find('div', class_='core-editor-notes')
+    if note is None:
+        return None
+    text = normalize_whitespace(note.get_text(' '))
+    for pattern in _PNAS_NOTE_PATTERNS[field]:
+        match = re.search(pattern, text)
+        if match:
+            return match.group(1)
+    return None
+
+
 def atypon_abstract(soup):
     """Return the ``section#abstract`` text, one ``div[role=paragraph]`` each."""
 
